@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Profile } from '@/types'
 import { cn } from '@/lib/utils'
-import { LayoutDashboard, PlusCircle, BarChart3, LogOut } from 'lucide-react'
+import { LayoutDashboard, PlusCircle, BarChart3, LogOut, CheckSquare } from 'lucide-react'
 
 interface NavBarProps {
   profile: Profile
@@ -26,6 +26,7 @@ export default function NavBar({ profile }: NavBarProps) {
 
   const links = [
     { href: '/dashboard', label: 'My Accounts', icon: LayoutDashboard },
+    { href: '/tasks', label: 'Tasks', icon: CheckSquare },
     { href: '/submit', label: 'Submit Pulse', icon: PlusCircle },
     ...(isAdmin ? [{ href: '/admin', label: 'All Accounts', icon: BarChart3 }] : []),
   ]
