@@ -1,0 +1,14 @@
+# Replace {$DOMAIN} with your domain (set via DOMAIN env var in docker-compose)
+# Caddy automatically provisions and renews TLS certificates via Let's Encrypt.
+
+{$DOMAIN} {
+    # CHI App — everything except /auth, /rest, /storage, /realtime
+    @api path /auth/* /rest/* /storage/* /realtime/*
+    handle @api {
+        reverse_proxy kong:8000
+    }
+
+    handle {
+        reverse_proxy app:3000
+    }
+}
