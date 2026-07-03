@@ -64,6 +64,18 @@ create table public.pulse_summaries (
   unique (account_id, week_of)
 );
 
+-- Daily Tasks
+create table public.tasks (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  title text not null,
+  description text not null default '',
+  priority text not null default 'medium' check (priority in ('low', 'medium', 'high')),
+  due_date date,
+  completed_at timestamptz,
+  created_at timestamptz default now()
+);
+
 -- ============================================================
 -- ROW LEVEL SECURITY
 -- ============================================================
@@ -73,6 +85,7 @@ alter table public.accounts enable row level security;
 alter table public.user_accounts enable row level security;
 alter table public.pulses enable row level security;
 alter table public.pulse_summaries enable row level security;
+alter table public.tasks enable row level security;
 
 -- Profiles policies
 create policy "Users can view their own profile"
@@ -186,6 +199,12 @@ create policy "Users can view summaries for their accounts"
 create policy "Service role can manage summaries"
   on public.pulse_summaries for all
   using (true);
+
+-- Tasks policies
+create policy "Users can manage their own tasks"
+  on public.tasks for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 
 -- ============================================================
 -- AUTO-CREATE PROFILE ON SIGNUP
