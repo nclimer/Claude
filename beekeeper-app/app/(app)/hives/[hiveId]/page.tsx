@@ -2,11 +2,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import StatusBadge from '@/components/StatusBadge'
+import HiveStatusSelect from '@/components/HiveStatusSelect'
 import { formatDate, isOverdue, isDueToday, cn } from '@/lib/utils'
 import { addInspection, addTask, toggleTask, updateHiveStatus } from './actions'
-import type { HiveStatus } from '@/types'
-
-const STATUSES: HiveStatus[] = ['active', 'swarmed', 'dead', 'combined', 'sold']
 
 export default async function HivePage({
   params,
@@ -46,21 +44,7 @@ export default async function HivePage({
             Queen: {hive.queen_color} {hive.queen_year ?? ''} {hive.source ? `· ${hive.source}` : ''}
           </p>
         )}
-        <form action={updateStatusForHive} className="mt-3 flex items-center gap-2">
-          <label className="text-xs text-stone-500">Status</label>
-          <select
-            name="status"
-            defaultValue={hive.status}
-            onChange={e => e.currentTarget.form?.requestSubmit()}
-            className="bg-white border border-stone-300 rounded-lg px-2 py-1 text-sm text-stone-900 focus:outline-none focus:border-amber-500"
-          >
-            {STATUSES.map(s => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </form>
+        <HiveStatusSelect action={updateStatusForHive} defaultValue={hive.status} />
       </div>
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
